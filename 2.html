@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>☁️ Cute To‑Do Wonderland</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(to bottom, #a5d8ff, #d0ebff 60%, #ffffff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+      overflow: hidden;
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.85;
+      animation: float 60s linear infinite;
+    }
+    .cloud:before, .cloud:after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+    @keyframes float {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(120vw); }
+    }
+    .cloud1 { width: 120px; height: 60px; top: 50px; left: -150px; animation-duration: 70s; }
+    .cloud1:before { width: 60px; height: 60px; top: -30px; left: 10px; }
+    .cloud1:after { width: 80px; height: 80px; top: -40px; left: 50px; }
+
+    .cloud2 { width: 150px; height: 70px; top: 120px; left: -250px; animation-duration: 90s; }
+    .cloud2:before { width: 70px; height: 70px; top: -30px; left: 20px; }
+    .cloud2:after { width: 90px; height: 90px; top: -40px; left: 60px; }
+
+    .cloud3 { width: 100px; height: 50px; top: 200px; left: -100px; animation-duration: 80s; }
+    .cloud3:before { width: 50px; height: 50px; top: -20px; left: 5px; }
+    .cloud3:after { width: 70px; height: 70px; top: -30px; left: 35px; }
+
+    /* Landscape */
+    .ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 180px;
+      background: #b2f2bb;
+      border-top-left-radius: 50% 20%;
+      border-top-right-radius: 50% 20%;
+    }
+
+    .river {
+      position: absolute;
+      bottom: 0;
+      left: 40%;
+      width: 20%;
+      height: 180px;
+      background: linear-gradient(to bottom, #74c0fc, #4dabf7);
+      border-top-left-radius: 50% 20%;
+      border-top-right-radius: 50% 20%;
+      opacity: 0.8;
+    }
+
+    .mountain {
+      position: absolute;
+      bottom: 180px;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-bottom: 200px solid #868e96;
+    }
+    .mountain.left { left: 100px; }
+    .mountain.right { right: 100px; }
+
+    .tree {
+      position: absolute;
+      width: 30px;
+      height: 80px;
+      background: #5c3d2e;
+      border-radius: 10px;
+    }
+    .tree:before {
+      content: '';
+      position: absolute;
+      bottom: 40px;
+      left: -30px;
+      width: 90px;
+      height: 90px;
+      background: #2f9e44;
+      border-radius: 50%;
+    }
+
+    .tree1 { bottom: 100px; left: 80px; }
+    .tree2 { bottom: 100px; right: 120px; }
+
+    /* Cute House */
+    .house {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 100px;
+      background: #ffe066;
+      border: 3px solid #e67700;
+      border-radius: 10px;
+    }
+    .house:before {
+      content: '';
+      position: absolute;
+      top: -70px;
+      left: -10px;
+      width: 0;
+      height: 0;
+      border-left: 70px solid transparent;
+      border-right: 70px solid transparent;
+      border-bottom: 70px solid #ff6b6b;
+    }
+    .door {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 50px;
+      background: #7950f2;
+      border-radius: 5px;
+    }
+
+    /* Kitty */
+    .kitty {
+      position: absolute;
+      bottom: 100px;
+      left: 35%;
+      width: 60px;
+      height: 50px;
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 50% 50% 40% 40%;
+    }
+    .kitty:before, .kitty:after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      width: 15px;
+      height: 15px;
+      background: #fff;
+      border: 2px solid #000;
+      transform: rotate(45deg);
+    }
+    .kitty:before { left: 8px; }
+    .kitty:after { right: 8px; }
+    .kitty .eyes {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+    .kitty .eye {
+      width: 8px;
+      height: 8px;
+      background: #000;
+      border-radius: 50%;
+    }
+    .kitty .mouth {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15px;
+      height: 8px;
+      border-bottom: 2px solid #000;
+      border-radius: 0 0 50% 50%;
+    }
+
+    /* To-do App */
+    .app {
+      width: 100%;
+      max-width: 500px;
+      background: #fff0f6;
+      border: 3px solid #fcc2d7;
+      border-radius: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      padding: 24px;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      color: #d6336c;
+      margin: 0 0 20px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .row input {
+      flex: 1;
+      border: 2px solid #faa2c1;
+      border-radius: 20px;
+      padding: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .row button {
+      background: #ffb3c6;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    .row button:hover { background: #f06595; }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      background: #fff;
+      border: 2px solid #ffc9de;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+    }
+    li.done { text-decoration: line-through; color: #868e96; background: #ffe3e9; }
+    li button {
+      background: #fcc2d7;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+      transition: 0.2s;
+    }
+    li button:hover { background: #e64980; }
+  </style>
+</head>
+<body>
+  <!-- Clouds -->
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+
+  <!-- Mountains, Ground, River, Trees, House, Kitty -->
+  <div class="mountain left"></div>
+  <div class="mountain right"></div>
+  <div class="ground"></div>
+  <div class="river"></div>
+  <div class="tree tree1"></div>
+  <div class="tree tree2"></div>
+  <div class="house"><div class="door"></div></div>
+  <div class="kitty">
+    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+    <div class="mouth"></div>
+  </div>
+
+  <!-- To-Do App -->
+  <main class="app">
+    <h1>🌸 Cute To‑Do List ☁️</h1>
+    <div class="row">
+      <input type="text" id="taskInput" placeholder="Add something sweet..." />
+      <button id="addBtn">➕</button>
+    </div>
+    <ul id="taskList"></ul>
+  </main>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      if (taskText !== '') {
+        const li = document.createElement('li');
+        li.textContent = taskText;
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '❌';
+        delBtn.onclick = () => li.remove();
+
+        li.onclick = () => li.classList.toggle('done');
+
+        li.appendChild(delBtn);
+        taskList.appendChild(li);
+        taskInput.value = '';
+      }
+    }
+
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') addTask();
+    });
+  </script>
+</body>
+</html>
+
