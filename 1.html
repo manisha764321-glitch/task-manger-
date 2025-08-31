@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To‑Do List</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --card:#111827;        /* gray-900 */
+      --muted:#334155;       /* slate-700 */
+      --text:#e5e7eb;        /* gray-200 */
+      --accent:#22d3ee;      /* cyan-400 */
+      --accent-2:#a78bfa;    /* violet-400 */
+      --danger:#f87171;      /* red-400 */
+      --ok:#34d399;          /* emerald-400 */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(167,139,250,.15), transparent),
+                  radial-gradient(800px 400px at 120% 10%, rgba(34,211,238,.12), transparent),
+                  var(--bg);
+      color:var(--text);
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .app{ width: min(720px, 100%); }
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+           border:1px solid rgba(255,255,255,.08); border-radius:20px; box-shadow:var(--shadow);
+           padding:24px; backdrop-filter: blur(6px); }
+    h1{margin:0 0 16px; font-size:28px; letter-spacing:.3px}
+
+    .row{display:flex; gap:12px}
+    .input{ flex:1; display:flex; align-items:center; background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:8px 12px; }
+    .input input{all:unset; color:var(--text); flex:1; font-size:16px; padding:8px 4px}
+    .pill-btn{ all:unset; cursor:pointer; padding:10px 14px; border-radius:999px; font-weight:600; border:1px solid rgba(255,255,255,.1);}
+    .pill-btn.primary{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#0b1220;}
+    .pill-btn.secondary{ color:var(--text); background:#0b1220;}
+
+    .tool-row{ display:flex; gap:8px; align-items:center; justify-content:space-between; margin:14px 0 8px}
+    .filters{ display:flex; gap:6px; flex-wrap:wrap }
+    .filters .chip{ all:unset; cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid #233041; color:#cbd5e1; font-size:13px }
+    .filters .chip.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#0b1220; border-color:transparent }
+    .counts{ font-size:13px; color:#cbd5e1 }
+
+    ul{ list-style:none; padding:0; margin:0 }
+    .item{ display:grid; grid-template-columns: 32px 1fr auto; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.06) }
+    .item:last-child{ border-bottom:none }
+
+    .check{ width:20px; height:20px; border-radius:6px; border:1.5px solid #334155; display:inline-grid; place-items:center; cursor:pointer}
+    .check.done{ border-color: var(--ok); background: rgba(52,211,153,.15) }
+    .check svg{ width:14px; height:14px; opacity:0 }
+    .check.done svg{ opacity:1 }
+
+    .text{ font-size:16px; line-height:1.4 }
+    .text.done{ color:#94a3b8; text-decoration: line-through; }
+
+    .actions{ display:flex; gap:6px }
+    .icon-btn{ all:unset; cursor:pointer; padding:6px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.08); background:#0b1220 }
+    .icon-btn:hover{ transform: translateY(-1px) }
+
+    .empty{ text-align:center; padding:28px; color:#93c5fd; font-size:14px }
+
+    .footer{ display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:14px }
+    .link{ color:#93c5fd; text-decoration:none }
+
+    @media (max-width:640px){
+      .item{ grid-template-columns: 28px 1fr auto }
+      h1{ font-size:22px }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">✅ To‑Do List</h1>
+
+      <div class="row" aria-label="Add a task">
+        <div class="input">
+          <input id="newTask" type="text" placeholder="Add a new task… (Enter to add)" autocomplete="off" />
+        </div>
+        <button id="addBtn" class="pill-btn primary" title="Add task">Add</button>
+      </div>
+
+      <div class="tool-row">
+        <div class="filters" role="tablist" aria-label="Filters">
+          <button class="chip active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="chip" data-filter="active" role="tab">Active</button>
+          <button class="chip" data-filter="done" role="tab">Completed</button>
+        </div>
+        <div class="counts"><span id="leftCount">0</span> left • <span id="totalCount">0</span> total</div>
+      </div>
+
+      <ul id="list" aria-live="polite"></ul>
+
+      <div class="footer">
+        <button id="clearDone" class="pill-btn secondary" title="Clear completed">Clear Completed</button>
+        <small>Tip: Double‑click a task to edit. Data is saved in your browser.</small>
+      </div>
+    </section>
+  </main>
+
+  <template id="item-template">
+    <li class="item" draggable="true">
+      <button class="check" aria-label="Toggle completion" title="Toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </button>
+      <div class="text" tabindex="0"></div>
+      <div class="actions">
+        <button class="icon-btn" data-action="edit" title="Edit" aria-label="Edit">✏️</button>
+        <button class="icon-btn" data-action="delete" title="Delete" aria-label="Delete">🗑️</button>
+      </div>
+    </li>
+  </template>
+
+  <script>
+  (function(){
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const STORAGE_KEY = 'todo-list-v1';
+    let tasks = load();
+    let currentFilter = 'all';
+
+    const els = {
+      input: $('#newTask'),
+      addBtn: $('#addBtn'),
+      list: $('#list'),
+      itemTpl: $('#item-template'),
+      left: $('#leftCount'),
+      total: $('#totalCount'),
+      clearDone: $('#clearDone'),
+    };
+
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+    function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch{ return [] } }
+
+    function uid(){ return Math.random().toString(36).slice(2)+Date.now().toString(36) }
+
+    function add(text){
+      if(!text || !text.trim()) return;
+      tasks.push({ id: uid(), text: text.trim(), done:false });
+      save();
+      render();
+    }
+
+    function toggle(id){
+      const t = tasks.find(t=>t.id===id); if(!t) return; t.done = !t.done; save(); render();
+    }
+
+    function remove(id){ tasks = tasks.filter(t=>t.id!==id); save(); render(); }
+
+    function edit(id){
+      const li = els.list.querySelector(`[data-id="${id}"]`);
+      const textDiv = li.querySelector('.text');
+      const prev = textDiv.textContent;
+      const input = document.createElement('input');
+      input.value = prev; input.className='text'; input.style.all='unset'; input.style.width='100%'; input.style.fontSize='16px'; input.style.lineHeight='1.4';
+      textDiv.replaceWith(input);
+      input.focus();
+      input.addEventListener('keydown', e=>{
+        if(e.key==='Enter'){ commit() }
+        if(e.key==='Escape'){ cancel() }
+      });
+      input.addEventListener('blur', commit);
+      function commit(){
+        const val = input.value.trim();
+        if(val){ const t = tasks.find(t=>t.id===id); t.text = val; save(); }
+        cancel(true);
+      }
+      function cancel(update){
+        const div = document.createElement('div'); div.className='text'; div.textContent = (tasks.find(t=>t.id===id)||{}).text || prev;
+        if((tasks.find(t=>t.id===id)||{}).done) div.classList.add('done');
+        input.replaceWith(div);
+        if(update) renderCounts();
+      }
+    }
+
+    function clearCompleted(){ tasks = tasks.filter(t=>!t.done); save(); render(); }
+
+    function setFilter(f){ currentFilter = f; $$('.filters .chip').forEach(c=>c.classList.toggle('active', c.dataset.filter===f)); render(); }
+
+    function filtered(){
+      if(currentFilter==='active') return tasks.filter(t=>!t.done);
+      if(currentFilter==='done') return tasks.filter(t=>t.done);
+      return tasks;
+    }
+
+    function renderCounts(){
+      const left = tasks.filter(t=>!t.done).length;
+      els.left.textContent = left;
+      els.total.textContent = tasks.length;
+    }
+
+    // Drag & drop ordering
+    let dragId = null;
+    function setupDrag(li, id){
+      li.addEventListener('dragstart', ()=>{ dragId = id; li.style.opacity=.5 });
+      li.addEventListener('dragend', ()=>{ dragId = null; li.style.opacity=1 });
+      li.addEventListener('dragover', (e)=>{ e.preventDefault(); li.style.background='rgba(255,255,255,.03)'; });
+      li.addEventListener('dragleave', ()=>{ li.style.background='transparent' });
+      li.addEventListener('drop', ()=>{
+        li.style.background='transparent';
+        if(!dragId || dragId===id) return;
+        const from = tasks.findIndex(t=>t.id===dragId);
+        const to = tasks.findIndex(t=>t.id===id);
+        const [m] = tasks.splice(from,1);
+        tasks.splice(to,0,m);
+        save(); render();
+      });
+    }
+
+    function render(){
+      els.list.innerHTML='';
+      for(const t of filtered()){
+        const li = els.itemTpl.content.firstElementChild.cloneNode(true);
+        li.dataset.id = t.id;
+        const check = li.querySelector('.check');
+        const text = li.querySelector('.text');
+        const del = li.querySelector('[data-action="delete"]');
+        const ed = li.querySelector('[data-action="edit"]');
+
+        if(t.done){ check.classList.add('done'); text.classList.add('done'); }
+        text.textContent = t.text;
+
+        check.addEventListener('click', ()=>toggle(t.id));
+        del.addEventListener('click', ()=>remove(t.id));
+        ed.addEventListener('click', ()=>edit(t.id));
+        text.addEventListener('dblclick', ()=>edit(t.id));
+        setupDrag(li, t.id);
+        els.list.appendChild(li);
+      }
+      renderCounts();
+    }
+
+    // Event wiring
+    els.addBtn.addEventListener('click', ()=> add(els.input.value));
+    els.input.addEventListener('keydown', e=>{ if(e.key==='Enter') add(els.input.value) });
+    els.input.addEventListener('input', ()=> els.input.setAttribute('aria-invalid', !els.input.value.trim() ? 'true':'false'));
+    els.clearDone.addEventListener('click', clearCompleted);
+    $$('.filters .chip').forEach(chip=> chip.addEventListener('click', ()=> setFilter(chip.dataset.filter)));
+
+    // First paint
+    render();
+  })();
+  </script>
+</body>
+</html>
